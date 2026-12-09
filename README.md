@@ -22,9 +22,9 @@ hotkeys, and swap inventory items from a hotbar-centred **radial menu**.
 - Languages: English, Russian.
 
 <!-- TODO: add screenshots / GIFs -->
-| Profile screen | Radial menu |
-|---|---|
-| *(screenshot placeholder)* | *(GIF placeholder)* |
+| Profile screen | Radial menu                                                                                              |
+|---|----------------------------------------------------------------------------------------------------------|
+| ![Profile screen](screenshots/1d9981f993783b86b89797a2043449106d677e7f.png) | ![Radial menu](screenshots/9bfdd7b5eff67f69fdfab05ef69803eeacced548.png) |
 
 ## Requirements
 
