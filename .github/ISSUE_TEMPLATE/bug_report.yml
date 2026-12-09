@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as expected
+labels: [ bug ]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: mc
+    attributes:
+      label: Minecraft version
+      placeholder: "1.21.11"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: JustKeys, Fabric Loader and Fabric API versions
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods that change controls, the options screen or the inventory
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Paste the relevant part of latest.log (or a link). Remove personal information first.
+      render: text

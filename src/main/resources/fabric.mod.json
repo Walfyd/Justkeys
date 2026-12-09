@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "justkeys",
+  "version": "${version}",
+  "name": "JustKeys",
+  "description": "Client-side keybind profiles with per-profile hotkeys and a radial inventory-swap menu.",
+  "authors": [
+    "Walfyd"
+  ],
+  "license": "MIT",
+  "icon": "assets/justkeys/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.walfyd.justkeys.justkeys.client.KeybindProfilesClient"
+    ]
+  },
+  "mixins": [
+    "justkeys.client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21"
+  }
+}
