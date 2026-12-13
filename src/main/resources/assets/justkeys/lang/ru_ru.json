@@ -1,6 +1,6 @@
 {
   "key.justkeys.cycle": "Переключить профиль кейбиндов",
-  "category.justkeys": "Keybind Profiles",
+  "key.category.justkeys.main": "Keybind Profiles",
   "justkeys.screen.profiles.title": "Профили кейбиндов",
   "justkeys.button.new_profile": "+ Новый профиль",
   "justkeys.button.back": "Назад",

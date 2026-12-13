@@ -3,7 +3,7 @@
 A client-side Fabric mod for Minecraft that lets you keep several **keybind profiles**, switch between them with
 hotkeys, and swap inventory items from a hotbar-centred **radial menu**.
 
-> Status: pre-1.0 (`0.2.0`). Built and tested against **Minecraft 1.21.11** only.
+> Status: pre-1.0 (`0.2.0`). Built and tested against **Minecraft 26.4**.
 
 ## Features
 
@@ -30,16 +30,16 @@ hotkeys, and swap inventory items from a hotbar-centred **radial menu**.
 
 | | |
 |---|---|
-| Minecraft | 1.21.11 |
-| Java | 21 |
-| [Fabric Loader](https://fabricmc.net/use/) | 0.19.3 or newer |
+| Minecraft | 26.4 |
+| Java | 25 |
+| [Fabric Loader](https://fabricmc.net/use/) | 0.20.1 or newer |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | required |
 
 JustKeys is client-only; do not install it on a server. Other Minecraft versions are not supported.
 
 ## Installation
 
-1. Install Fabric Loader for Minecraft 1.21.11 and put Fabric API in your `mods` folder.
+1. Install Fabric Loader for Minecraft 26.4 and put Fabric API in your `mods` folder.
 2. Download the JustKeys jar (see the repository's *Releases* or the *Actions* build artifacts) and put it in `mods`.
 
 ## Usage
@@ -67,7 +67,7 @@ Corrupt profile files are reported in the log and left untouched, so you can rep
 
 ## Building from source
 
-Requires JDK 21.
+Requires JDK 25.
 
 ```bash
 ./gradlew build        # compiles, runs unit tests, produces build/libs/Justkeys-<version>.jar

@@ -4,6 +4,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+- Ported to Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, and unobfuscated Fabric Loom 1.19.7.
+- Migrated HUD overlay registration from `HudRenderCallback` to `HudElementRegistry` and GUI rendering to `GuiGraphicsExtractor`.
+- Updated input/keybinding handling and mixins for Minecraft 26.4 (`InputConstants`, `KeyMappingHelper`, `KeyEvent`, `MouseHandler`).
+
+### Fixed
+- Fixed keybind category translation key (`key.category.justkeys.main`).
+
 ### Security
 - Profile names are validated before they are used as file names. Previously a name such as `../options`
   typed into the "New Profile" / "Rename" fields could write or delete `.json` files outside the profile folder.

@@ -1,98 +1,98 @@
 package com.walfyd.justkeys.justkeys.client;
 
 import com.walfyd.justkeys.justkeys.ProfileNames;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
 
 public class EditProfileScreen extends Screen {
     private final Screen parent;
     private final String profileName;
-    private TextFieldWidget nameField;
+    private EditBox nameField;
     private boolean confirmingDelete = false;
-    private Text errorMessage = null;
+    private Component errorMessage = null;
 
     public EditProfileScreen(Screen parent, String profileName) {
-        super(Text.translatable("justkeys.screen.edit.title"));
+        super(Component.translatable("justkeys.screen.edit.title"));
         this.parent = parent;
         this.profileName = profileName;
     }
 
     @Override
     protected void init() {
-        this.nameField = new TextFieldWidget(this.textRenderer,
+        this.nameField = new EditBox(this.font,
                 this.width / 2 - 100, this.height / 2 - 40, 200, 20,
-                Text.translatable("justkeys.field.name"));
+                Component.translatable("justkeys.field.name"));
         this.nameField.setMaxLength(ProfileNames.MAX_LENGTH);
-        this.nameField.setText(profileName);
-        this.addDrawableChild(this.nameField);
+        this.nameField.setValue(profileName);
+        this.addRenderableWidget(this.nameField);
 
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("justkeys.button.rename"), btn -> rename())
-                .dimensions(this.width / 2 - 100, this.height / 2 - 10, 200, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("justkeys.button.rename"), btn -> rename())
+                .bounds(this.width / 2 - 100, this.height / 2 - 10, 200, 20).build());
 
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("justkeys.button.delete"), btn -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("justkeys.button.delete"), btn -> {
             if (!confirmingDelete) {
                 confirmingDelete = true;
-                btn.setMessage(Text.translatable("justkeys.button.delete_confirm"));
+                btn.setMessage(Component.translatable("justkeys.button.delete_confirm"));
             } else {
                 if (!ProfileManager.deleteProfile(profileName)) {
-                    errorMessage = Text.translatable("justkeys.error.io");
+                    errorMessage = Component.translatable("justkeys.error.io");
                     return;
                 }
-                this.client.setScreen(new ProfileSelectScreen(this.parent));
+                this.minecraft.gui.setScreen(new ProfileSelectScreen(this.parent));
             }
-        }).dimensions(this.width / 2 - 100, this.height / 2 + 15, 200, 20).build());
+        }).bounds(this.width / 2 - 100, this.height / 2 + 15, 200, 20).build());
 
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("justkeys.button.back"), btn ->
-                        this.client.setScreen(new ProfileSelectScreen(this.parent)))
-                .dimensions(this.width / 2 - 100, this.height / 2 + 45, 200, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("justkeys.button.back"), btn ->
+                        this.minecraft.gui.setScreen(new ProfileSelectScreen(this.parent)))
+                .bounds(this.width / 2 - 100, this.height / 2 + 45, 200, 20).build());
     }
 
     private void rename() {
-        String newName = this.nameField.getText().trim();
+        String newName = this.nameField.getValue().trim();
         if (newName.isEmpty() || newName.equals(profileName)) {
-            this.client.setScreen(new ProfileSelectScreen(this.parent));
+            this.minecraft.gui.setScreen(new ProfileSelectScreen(this.parent));
             return;
         }
         if (!ProfileNames.isValid(newName)) {
-            this.errorMessage = Text.translatable("justkeys.error.name_invalid");
+            this.errorMessage = Component.translatable("justkeys.error.name_invalid");
             return;
         }
         // A change of letter case only ("Main" -> "main") is a legal rename of the same profile.
         if (!newName.equalsIgnoreCase(profileName) && ProfileManager.nameTaken(newName)) {
-            this.errorMessage = Text.translatable("justkeys.error.name_exists");
+            this.errorMessage = Component.translatable("justkeys.error.name_exists");
             return;
         }
         if (!ProfileManager.renameProfile(profileName, newName)) {
-            this.errorMessage = Text.translatable("justkeys.error.io");
+            this.errorMessage = Component.translatable("justkeys.error.io");
             return;
         }
-        this.client.setScreen(new ProfileSelectScreen(this.parent));
+        this.minecraft.gui.setScreen(new ProfileSelectScreen(this.parent));
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (errorMessage != null) {
-            context.drawCenteredTextWithShadow(this.textRenderer, errorMessage,
+            graphics.centeredText(this.font, errorMessage,
                     this.width / 2, this.height / 2 + 70, 0xFFFF5555);
         }
     }
 
     @Override
-    public boolean keyPressed(KeyInput input) {
-        if (input.key() == 257) { // Enter
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isConfirmation()) {
             rename();
             return true;
         }
-        return super.keyPressed(input);
+        return super.keyPressed(event);
     }
 
     @Override
-    public void close() {
-        this.client.setScreen(new ProfileSelectScreen(this.parent));
+    public void onClose() {
+        this.minecraft.gui.setScreen(new ProfileSelectScreen(this.parent));
     }
 }

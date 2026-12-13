@@ -1,15 +1,14 @@
 package com.walfyd.justkeys.justkeys.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.walfyd.justkeys.justkeys.KeybindProfile;
 import com.walfyd.justkeys.justkeys.ProfileLogic;
 import com.walfyd.justkeys.justkeys.ProfileNames;
 import com.walfyd.justkeys.justkeys.ProfileStore;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.client.util.Window;
-import net.minecraft.text.Text;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,7 +36,7 @@ public final class ProfileManager {
     private static final Path STATE_FILE = CONFIG_DIR.resolve("justkeys-state.json");
 
     /** A switch hotkey together with the profiles that cycle on it. */
-    private record Hotkey(InputUtil.Key key, List<String> profiles) {}
+    private record Hotkey(InputConstants.Key key, List<String> profiles) {}
 
     private static String activeProfile = ProfileStore.readActive(STATE_FILE)
             .filter(STORE::exists)
@@ -136,18 +135,18 @@ public final class ProfileManager {
             updateProfileBindings(activeProfile);
         }
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        for (KeyBinding binding : client.options.allKeys) {
-            String saved = profile.bindings.get(binding.getId());
+        Minecraft client = Minecraft.getInstance();
+        for (KeyMapping binding : client.options.keyMappings) {
+            String saved = profile.bindings.get(binding.getName());
             if (saved == null) continue;
             try {
-                binding.setBoundKey(InputUtil.fromTranslationKey(saved));
+                binding.setKey(InputConstants.getKey(saved));
             } catch (IllegalArgumentException e) {
-                LOGGER.warn("Profile '{}': ignoring unknown key '{}' for '{}'", name, saved, binding.getId());
+                LOGGER.warn("Profile '{}': ignoring unknown key '{}' for '{}'", name, saved, binding.getName());
             }
         }
-        KeyBinding.updateKeysByCode();
-        client.options.write();
+        KeyMapping.resetMapping();
+        client.options.save();
         setActive(name);
         return true;
     }
@@ -207,8 +206,8 @@ public final class ProfileManager {
     }
 
     private static void captureLiveBindings(KeybindProfile profile) {
-        for (KeyBinding binding : MinecraftClient.getInstance().options.allKeys) {
-            profile.bindings.put(binding.getId(), binding.getBoundKeyTranslationKey());
+        for (KeyMapping binding : Minecraft.getInstance().options.keyMappings) {
+            profile.bindings.put(binding.getName(), binding.saveString());
         }
     }
 
@@ -221,7 +220,7 @@ public final class ProfileManager {
         Map<String, Hotkey> hotkeys = new LinkedHashMap<>();
         ProfileLogic.groupBySwitchKey(profiles).forEach((translationKey, names) -> {
             try {
-                hotkeys.put(translationKey, new Hotkey(InputUtil.fromTranslationKey(translationKey), names));
+                hotkeys.put(translationKey, new Hotkey(InputConstants.getKey(translationKey), names));
             } catch (IllegalArgumentException e) {
                 LOGGER.warn("Ignoring unknown switch key '{}' of profiles {}", translationKey, names);
             }
@@ -241,14 +240,17 @@ public final class ProfileManager {
         }
         if (cachedHotkeys.isEmpty()) return;
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        Window window = client.getWindow();
-        if (window == null) return;
-        boolean inGame = client.currentScreen == null && client.player != null;
+        Minecraft client = Minecraft.getInstance();
+        if (client.getWindow() == null) return;
+        boolean inGame = client.gui.screen() == null && client.player != null;
 
         for (Map.Entry<String, Hotkey> entry : cachedHotkeys.entrySet()) {
             Hotkey hotkey = entry.getValue();
-            boolean down = InputUtil.isKeyPressed(window, hotkey.key().getCode());
+            if (hotkey.key().getType() != InputConstants.Type.KEYBOARD
+                    || hotkey.key().getValue() == InputConstants.UNKNOWN.getValue()) {
+                continue;
+            }
+            boolean down = InputConstants.isKeyDown(hotkey.key().getValue());
             boolean wasDown = hotkeyPressedState.getOrDefault(entry.getKey(), down);
             hotkeyPressedState.put(entry.getKey(), down);
             if (inGame && down && !wasDown) {
@@ -263,10 +265,10 @@ public final class ProfileManager {
         for (int i = 0; i < group.size(); i++) {
             candidate = ProfileLogic.nextInGroup(group, candidate);
             if (candidate != null && applyProfile(candidate)) {
-                MinecraftClient client = MinecraftClient.getInstance();
+                Minecraft client = Minecraft.getInstance();
                 if (client.player != null) {
-                    client.player.sendMessage(
-                            Text.translatable("justkeys.message.profile_switched", candidate), true);
+                    client.player.sendOverlayMessage(
+                            Component.translatable("justkeys.message.profile_switched", candidate));
                 }
                 return;
             }

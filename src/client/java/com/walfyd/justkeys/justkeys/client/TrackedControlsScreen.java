@@ -1,18 +1,18 @@
 package com.walfyd.justkeys.justkeys.client;
 
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.option.ControlsOptionsScreen;
-import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 
-public class TrackedControlsScreen extends ControlsOptionsScreen {
+public class TrackedControlsScreen extends ControlsScreen {
 
-    public TrackedControlsScreen(Screen parent, GameOptions options) {
+    public TrackedControlsScreen(Screen parent, Options options) {
         super(parent, options);
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         ProfileManager.updateProfileBindings(ProfileManager.getActiveProfile());
-        super.close();
+        super.onClose();
     }
 }
