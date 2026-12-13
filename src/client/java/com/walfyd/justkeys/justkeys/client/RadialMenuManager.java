@@ -1,8 +1,8 @@
 package com.walfyd.justkeys.justkeys.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.item.ItemStack;
 
 public class RadialMenuManager {
     public static final int SEGMENT_NONE = -1;
@@ -31,7 +31,7 @@ public class RadialMenuManager {
 
     /** Opens the menu. Does nothing (and stays closed) when there is no player to act on. */
     public static void open() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
 
         open = true;
@@ -43,10 +43,10 @@ public class RadialMenuManager {
         // Все свопы (и их отмена) идут с одним и тем же слотом хотбара, даже если выбранный слот
         // сменится, пока меню открыто, иначе отмена обменяла бы не ту пару слотов.
         hotbarIndex = client.player.getInventory().getSelectedSlot();
-        snapshotCenter = client.player.getInventory().getStack(hotbarIndex).copy();
-        snapshotTop = client.player.getInventory().getStack(9 + hotbarIndex).copy();
-        snapshotLeft = client.player.getInventory().getStack(18 + hotbarIndex).copy();
-        snapshotRight = client.player.getInventory().getStack(27 + hotbarIndex).copy();
+        snapshotCenter = client.player.getInventory().getItem(hotbarIndex).copy();
+        snapshotTop = client.player.getInventory().getItem(9 + hotbarIndex).copy();
+        snapshotLeft = client.player.getInventory().getItem(18 + hotbarIndex).copy();
+        snapshotRight = client.player.getInventory().getItem(27 + hotbarIndex).copy();
     }
 
     public static void close() {
@@ -121,15 +121,15 @@ public class RadialMenuManager {
 
     /** @return true if the swap click was actually sent. */
     private static boolean performSwap(int segment) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.interactionManager == null) return false;
-        if (client.player.currentScreenHandler != client.player.playerScreenHandler) return false;
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.gameMode == null) return false;
+        if (client.player.containerMenu != client.player.inventoryMenu) return false;
 
-        client.interactionManager.clickSlot(
-                client.player.playerScreenHandler.syncId,
+        client.gameMode.handleContainerInput(
+                client.player.inventoryMenu.containerId,
                 getMainInventorySlotId(segment, hotbarIndex),
                 hotbarIndex,
-                SlotActionType.SWAP,
+                ContainerInput.SWAP,
                 client.player
         );
         return true;

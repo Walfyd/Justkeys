@@ -1,6 +1,6 @@
 {
   "key.justkeys.cycle": "Cycle Keybind Profile",
-  "category.justkeys": "Keybind Profiles",
+  "key.category.justkeys.main": "Keybind Profiles",
   "justkeys.screen.profiles.title": "Keybind Profiles",
   "justkeys.button.new_profile": "+ New Profile",
   "justkeys.button.back": "Back",

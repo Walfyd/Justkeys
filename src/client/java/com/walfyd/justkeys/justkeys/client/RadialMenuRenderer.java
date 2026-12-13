@@ -1,8 +1,8 @@
 package com.walfyd.justkeys.justkeys.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.item.ItemStack;
 
 public class RadialMenuRenderer {
     private static final int OUTER_RADIUS = 55;
@@ -17,13 +17,13 @@ public class RadialMenuRenderer {
 
     private static final double[] BOUNDARY_ANGLES = {30, 150, 270}; // границы между секторами
 
-    public static void render(DrawContext context) {
+    public static void render(GuiGraphicsExtractor context) {
         if (!RadialMenuManager.isOpen()) return;
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
 
-        int cx = context.getScaledWindowWidth() / 2;
-        int cy = context.getScaledWindowHeight() / 2;
+        int cx = context.guiWidth() / 2;
+        int cy = context.guiHeight() / 2;
 
         int selected = RadialMenuManager.getCurrentSegment();
 
@@ -38,7 +38,7 @@ public class RadialMenuRenderer {
     }
 
     // Кольцо из 3 секторов, построчно (scanline) — даёт идеально гладкий круг
-    private static void drawRing(DrawContext context, int cx, int cy, int selected) {
+    private static void drawRing(GuiGraphicsExtractor context, int cx, int cy, int selected) {
         for (int sy = -OUTER_RADIUS; sy <= OUTER_RADIUS; sy++) {
             int rowY = cy + sy;
             double my = -sy;
@@ -69,7 +69,7 @@ public class RadialMenuRenderer {
     }
 
     // Тонкие тёмные линии-разрезы между секторами
-    private static void drawDividers(DrawContext context, int cx, int cy) {
+    private static void drawDividers(GuiGraphicsExtractor context, int cx, int cy) {
         for (double angleDeg : BOUNDARY_ANGLES) {
             double rad = Math.toRadians(angleDeg);
             double dx = Math.cos(rad);
@@ -83,7 +83,7 @@ public class RadialMenuRenderer {
     }
 
     // Центральный кружок (сплошной диск)
-    private static void drawCenterDisk(DrawContext context, int cx, int cy) {
+    private static void drawCenterDisk(GuiGraphicsExtractor context, int cx, int cy) {
         for (int sy = -INNER_RADIUS; sy <= INNER_RADIUS; sy++) {
             int rowY = cy + sy;
             double halfWidth = Math.sqrt(Math.max(0, INNER_RADIUS * INNER_RADIUS - sy * sy));
@@ -102,7 +102,7 @@ public class RadialMenuRenderer {
         }
     }
 
-    private static void drawIcons(DrawContext context, int cx, int cy, MinecraftClient client, int selected) {
+    private static void drawIcons(GuiGraphicsExtractor context, int cx, int cy, Minecraft client, int selected) {
         ItemStack centerStack = RadialMenuManager.getSnapshotCenter();
         ItemStack topStack = RadialMenuManager.getSnapshotTop();
         ItemStack leftStack = RadialMenuManager.getSnapshotLeft();
@@ -110,17 +110,17 @@ public class RadialMenuRenderer {
 
         int midRadius = (INNER_RADIUS + OUTER_RADIUS) / 2;
 
-        context.drawItem(centerStack, cx - 8, cy - 8);
+        context.item(centerStack, cx - 8, cy - 8);
 
         drawIconAtAngle(context, cx, cy, midRadius, 90, topStack);
         drawIconAtAngle(context, cx, cy, midRadius, 210, leftStack);
         drawIconAtAngle(context, cx, cy, midRadius, 330, rightStack);
     }
 
-    private static void drawIconAtAngle(DrawContext context, int cx, int cy, int radius, double angleDeg, ItemStack stack) {
+    private static void drawIconAtAngle(GuiGraphicsExtractor context, int cx, int cy, int radius, double angleDeg, ItemStack stack) {
         double rad = Math.toRadians(angleDeg);
         int x = cx + (int) (Math.cos(rad) * radius) - 8;
         int y = cy - (int) (Math.sin(rad) * radius) - 8;
-        context.drawItem(stack, x, y);
+        context.item(stack, x, y);
     }
 }
